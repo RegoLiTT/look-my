@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from providers import lookup
+import settings
 
 ROOT = Path(__file__).parent / "web"
 TOKEN = secrets.token_urlsafe(32)
@@ -67,7 +68,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {"error": "Origine refusée."})
         if self.path == "/api/session":
             return self.reply(200, {"token": TOKEN})
-        files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css")}
+        if self.path == "/api/settings":
+            if not secrets.compare_digest(self.headers.get("X-LookMy-Token", ""), TOKEN):
+                return self.reply(403, {"error": "Session refusée."})
+            return self.reply(200, settings.load())
+        files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"), "/setup.js": ("setup.js", "text/javascript")}
         if self.path not in files:
             return self.reply(404, {"error": "Introuvable."})
         file, mime = files[self.path]
@@ -77,15 +82,24 @@ class Handler(BaseHTTPRequestHandler):
         global LAST
         if not self.trusted() or not secrets.compare_digest(self.headers.get("X-LookMy-Token", ""), TOKEN):
             return self.reply(403, {"error": "Session refusée. Rechargez la page."})
-        if self.path != "/api/check":
+        if self.path not in ("/api/check", "/api/settings", "/api/reset"):
             return self.reply(404, {"error": "Introuvable."})
         if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
             return self.reply(415, {"error": "JSON requis."})
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= 4096:
+            if not 0 < size <= 16384:
                 raise ValueError("Requête trop volumineuse ou vide.")
-            email, selected = validate(json.loads(self.rfile.read(size)))
+            data = json.loads(self.rfile.read(size))
+            if self.path in ("/api/settings", "/api/reset"):
+                try:
+                    result = settings.reset() if self.path == "/api/reset" else settings.save(data)
+                    return self.reply(200, result)
+                except ValueError as exc:
+                    return self.reply(400, {"error": str(exc)})
+                except OSError:
+                    return self.reply(500, {"error": "Impossible d’enregistrer les préférences sur cet ordinateur."})
+            email, selected = validate(data)
         except (ValueError, UnicodeError):
             return self.reply(400, {"error": "Requête invalide : vérifiez l’email, les sources et le consentement."})
         if not LOCK.acquire(blocking=False):

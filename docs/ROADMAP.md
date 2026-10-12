@@ -1,7 +1,7 @@
 # Feuille de route
 
-## v0.1
-Email, XposedOrNot gratuit, HIBP facultatif, interface française locale, export JSON.
+## v0.2
+Email, XposedOrNot gratuit, HIBP facultatif, guide initial, profils, saisie API, ZIP portables construits sur GitHub Actions.
 
 ## Ensuite
 - Validation réelle Windows/Linux et parcours navigateur.

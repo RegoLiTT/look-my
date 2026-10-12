@@ -5,22 +5,24 @@ Web local en français · Windows/Linux · Python 3.10+ · aucune dépendance su
 
 > Un résultat absent ne garantit jamais l’absence de fuite. Une erreur de source n’est pas un résultat négatif.
 
-## Démarrer
-1. Installez Python 3.10+ depuis https://www.python.org/downloads/ (Windows : cochez « Add Python to PATH »).
-2. Sur GitHub : **Code → Download ZIP**, puis décompressez.
-3. Ouvrez un terminal dans le dossier du projet.
+## Télécharger, décompresser, lancer
 
-Windows :
-```powershell
-py -3 app.py
-```
-Linux :
-```bash
-python3 app.py
-```
-Le navigateur s’ouvre sur **http://127.0.0.1:8765**. Sinon ouvrez cette adresse vous-même.
-Entrez votre email, choisissez les sources, confirmez votre autorisation puis lancez la vérification.
-Pour arrêter : **Ctrl+C**. Aucun compte Look My nécessaire.
+**[Télécharger la dernière version prête à lancer](https://github.com/RegoLiTT/look-my/releases/latest)**
+
+1. Dans **Assets**, prenez `look-my-windows-x64.zip` ou `look-my-linux-x64.zip`.
+2. Décompressez entièrement l’archive. Gardez `_internal` à côté du programme.
+3. Windows : double-cliquez sur **LookMy.exe**. Linux : lancez **LookMy** (autorisez son exécution dans les propriétés si nécessaire).
+4. Votre navigateur ouvre le guide : **une ou plusieurs personnes → emails → sources gratuites ou clé API**.
+
+Python est inclus dans ces archives. Linux x64 nécessite glibc 2.35+ (Ubuntu 22.04+, distributions compatibles). Windows x64 : construction et test de démarrage sur le runner Windows GitHub ; exécutable non signé. Pas de version ARM/macOS fournie.
+
+Le mode gratuit fonctionne sans clé. Pour HIBP, le guide ouvre le site officiel et propose un champ pour coller la clé. Aucun terminal à configurer.
+
+Si aucune release n’existe encore, consultez [Actions](https://github.com/RegoLiTT/look-my/actions) : les archives sont publiées uniquement après les tests et constructions réussis des deux systèmes.
+
+### Version source (développeurs)
+**Code → Download ZIP**, décompressez puis utilisez `Lancer-Windows.cmd` ou `sh Lancer-Linux.sh`. Cette version source nécessite Python 3.10+. Vous pouvez aussi lancer `python3 app.py` / `py -3 app.py`.
+Pour arrêter : fermez la console ou utilisez **Ctrl+C**. Fermer uniquement l’onglet n’arrête pas le serveur.
 
 ## Gratuit et option payante
 Le logiciel reste gratuit. Vous payez éventuellement un abonnement directement au fournisseur.
@@ -32,21 +34,14 @@ Le logiciel reste gratuit. Vous payez éventuellement un abonnement directement 
 
 Une même fuite peut apparaître dans les deux sources. Le total compte des signalements, pas des fuites uniques.
 
-### Activer Have I Been Pwned
-Obtenez votre clé sur https://haveibeenpwned.com/API/Key, puis configurez le terminal :
+### Configurer les profils et API
+Tout se fait dans **Configurer / mes profils** : lien officiel de création de clé, saisie masquée, choix des sources. La clé reste en mémoire jusqu’à l’arrêt de l’application ; ressaisissez-la au prochain lancement. La validité réelle et les droits de l’abonnement sont vérifiés par le fournisseur lors de la première recherche, pas par le guide.
 
-Windows PowerShell :
-```powershell
-$env:HIBP_API_KEY = Read-Host 'Clé HIBP'
-py -3 app.py
-```
-Linux Bash :
-```bash
-read -rs -p 'Clé HIBP : ' HIBP_API_KEY
-export HIBP_API_KEY
-python3 app.py
-```
-La clé reste dans l’environnement du processus. Aucun fichier `.env` n’est chargé. Ne la commitez jamais. La saisie PowerShell est visible : utilisez un terminal privé.
+Plusieurs profils permettent de choisir une personne à la fois. Ce ne sont pas des comptes utilisateurs isolés. Le téléphone/pseudo sont affichés comme indisponibles, sans recherche simulée.
+
+**Mémoriser les noms et emails** est facultatif et décoché initialement. Si activé, ils sont stockés non chiffrés dans les préférences de votre compte système : `%LOCALAPPDATA%/look-my/settings.json` sous Windows, `$XDG_CONFIG_HOME/look-my/settings.json` ou `~/.config/look-my/settings.json` sous Linux. Sans cette option, le guide revient au lancement suivant. **Effacer mes préférences** supprime ce fichier et la clé saisie en session.
+
+L’ancienne variable `HIBP_API_KEY` reste compatible pour les utilisateurs avancés ; elle n’est pas effacée par le bouton (retirez-la du terminal si nécessaire).
 
 ## Comprendre les résultats
 - **Correspondance** : association signalée par le fournisseur, pas preuve d’accès actuel au compte.
@@ -63,7 +58,7 @@ Les catégories restent dans la langue du fournisseur. L’export JSON contient 
 - Usage pour soi-même ou avec accord de la personne.
 - L’email complet est envoyé via HTTPS **aux sources sélectionnées**. Leurs politiques de journalisation s’appliquent.
 - Serveur lié à `127.0.0.1` : usage personnel local, pas hébergement public/multiutilisateur.
-- Aucun historique, base de données, télémétrie, CDN ou journal de recherche créé par Look My.
+- Aucun historique de recherche, télémétrie, CDN ou journal de recherche. Préférences locales et profils facultatifs uniquement.
 - Résultats en mémoire jusqu’à fermeture/rechargement ; export sur disque uniquement à votre demande.
 - Aucun contenu brut de fuite ou mot de passe divulgué récupéré.
 - Une recherche à la fois, intervalle minimum de 6 secondes, erreurs de quota affichées sans contournement ni relance automatique.

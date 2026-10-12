@@ -9,7 +9,7 @@ $('check').addEventListener('submit', async event => {
   report = null; $('export').hidden = true; $('advice').hidden = true;
   $('cards').replaceChildren(); $('sources').replaceChildren(); $('meta').textContent = '';
   $('results').hidden = false; $('results').setAttribute('aria-busy','true');
-  $('summary').textContent = 'Consultation des sources…'; $('submit').disabled = true;
+  $('summary').textContent = 'Consultation des sources…'; $('submit').disabled = true; ['configure','forget','profile-select'].forEach(id => $(id).disabled=true);
   try {
     const session = await fetch('/api/session', {cache:'no-store'});
     if (!session.ok) throw new Error('Session indisponible. Rechargez la page.');
@@ -30,7 +30,7 @@ $('check').addEventListener('submit', async event => {
     $('advice').hidden = !data.findings.length;
     $('export').hidden = false;
   } catch (error) { $('summary').textContent = 'Recherche non aboutie'; $('meta').textContent = error.message; }
-  finally { $('submit').disabled = false; $('results').setAttribute('aria-busy','false'); }
+  finally { $('submit').disabled = false; ['configure','forget','profile-select'].forEach(id => $(id).disabled=false); $('results').setAttribute('aria-busy','false'); }
 });
 $('export').addEventListener('click', () => {
   if (!report) return;

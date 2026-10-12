@@ -5,3 +5,7 @@ __pycache__/
 .env.*
 *.log
 look-my-rapport*.json
+build/
+dist/
+*.spec
+settings.json

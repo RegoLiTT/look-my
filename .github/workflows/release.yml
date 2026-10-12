@@ -1,0 +1,50 @@
+name: Build portable applications
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - run: python -m pip install pyinstaller==6.16.0
+      - run: python -m PyInstaller --noconfirm --clean --onedir --name LookMy --add-data "web:web" app.py
+      - run: python scripts/smoke.py
+      - run: python scripts/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.os }}
+          path: |
+            dist/*.zip
+            dist/*.sha256
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: packages
+      - name: Publish downloadable packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_NUMBER: ${{ github.run_number }}
+        shell: bash
+        run: |
+          gh release create "v0.2.${RUN_NUMBER}" packages/* --target "$COMMIT_SHA" --title "Look My portable v0.2.${RUN_NUMBER}" --notes "Windows x64 et Linux x64 (glibc 2.35+, par exemple Ubuntu 22.04+). Téléchargez le ZIP adapté, décompressez tout et lancez LookMy. Python est inclus. Guide au premier lancement : profils, sources, clé API facultative. Tests automatisés et démarrage des exécutables validés sur les runners ; API réelles et interface graphique non validées par cette construction."

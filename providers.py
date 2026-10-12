@@ -85,9 +85,10 @@ def xon(email):
 
 
 def hibp(email):
-    key = os.environ.get("HIBP_API_KEY", "").strip()
+    from settings import api_key
+    key = api_key().strip()
     if not re.fullmatch(r"[0-9a-fA-F]{32}", key):
-        raise ProviderError("Configurez HIBP_API_KEY avec votre clé de 32 caractères hexadécimaux, puis relancez.")
+        raise ProviderError("Ouvrez Configurer et saisissez votre clé HIBP de 32 caractères hexadécimaux.")
     data = request_json("https://haveibeenpwned.com/api/v3/breachedAccount/" + quote(email, safe="") + "?truncateResponse=false", {"hibp-api-key": key})
     if data is None:
         return []
