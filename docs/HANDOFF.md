@@ -1,18 +1,34 @@
-# Passation IA — 12 octobre 2026, v0.2
+# Passation IA — 12 octobre 2026, architecture modulaire
 
-## Demande et décisions
-Guide au premier lancement ; un ou plusieurs profils consentants ; email actuellement pris en charge ; API saisie dans l’interface avec lien de création ; ZIP portables Windows/Linux incluant Python.
+## Demande actuelle
+Lucas veut donner à une IA uniquement le fichier nécessaire à son domaine de travail, par exemple design ou sécurité. Entrée courte : ai/README.md. Packs autonomes dans ai/packs/, générés depuis les sources (instructions + contrats + code + empreintes). IA avec accès dépôt : lire seulement les fichiers du manifeste, pas les copies des packs.
 
-## Nouveautés
-settings.py : préférences atomiques dans le répertoire du compte système. Profils persistés uniquement sur choix explicite ; sinon guide au prochain processus. Clé en mémoire, jamais dans JSON/rapport/réponse API. Variable HIBP_API_KEY compatible.
-web/setup.js : guide trois étapes, profils, source gratuite ou HIBP avec lien. Profils = sélection locale, pas comptes isolés. Recherches unitaires, pas de recherche de masse.
-API /api/settings et /api/reset protégées par le jeton et Host/Origin.
-scripts/package.py et smoke.py : création des ZIP et test du binaire construit.
-.github/workflows/release.yml : tests Windows/Linux, PyInstaller, test de démarrage, archives, checksums, publication Release uniquement si les deux plateformes réussissent. Droits contents:write uniquement pour publication.
+## Carte du code
+| Domaine | Source |
+|---|---|
+| Démarrage, arguments, navigateur | app.py |
+| Routes HTTP et ressources | server.py |
+| Host/Origin, session, CSP, limites, cadence | security.py |
+| Validation des recherches | validation.py |
+| Préférences et clé en mémoire | settings.py |
+| Appels HTTPS, erreurs, limites | transport.py, errors.py |
+| Orchestration des sources | providers.py |
+| Adaptateurs individuels | sources/xon.py, sources/hibp.py |
+| Métadonnées et gravité | scoring.py |
+| Apparence et structure | web/style.css, web/index.html |
+| Recherche / guide | web/app.js, web/setup.js |
+| Distribution | scripts/package.py, scripts/smoke.py, .github/workflows/release.yml |
+| Contextes IA | ai/manifest.json, ai/CONTRATS.md, scripts/ai_packs.py |
+
+## Changements techniques
+Extraction sans modification des contrats HTTP. Suppression de l’import circulaire settings → app au profit de validation. Les protections HTTP et la cadence sont appelées par server.py depuis security.py. Tests séparés en test_security, test_server, test_sources, test_settings. Ancien test_app supprimé.
+Les packs sont des copies générées, pas les fichiers à modifier. Après chaque changement : python scripts/ai_packs.py. CI vérifie --check. .gitattributes impose LF pour des empreintes stables Windows/Linux.
 
 ## Validation
-19 tests locaux Linux avec fournisseurs simulés. Vérification syntaxique des JS. Aucun email réel/API payante utilisé. Vérifier les runs GitHub pour le statut réel des binaires avant toute annonce. Pas de validation manuelle du navigateur/Windows dans l’environnement local de développement.
+19 tests de non-régression conservés et répartis par domaine. Tests locaux avec fournisseurs simulés. La précédente release v0.2.1 a réussi tests et démarrage de binaires Windows/Linux. Pour ce refactoring, consulter le run GitHub associé au commit avant d’annoncer la nouvelle validation multiplateforme. Pas d’essai graphique navigateur ou d’API réelle dans cet environnement.
 
-## Invariants et suite
-Aucune clé sur disque. Respecter les préférences de mémorisation. Ne pas activer téléphone/pseudo sans source réelle documentée. Clé testée réellement au premier appel seulement. Interface multi-profils sans authentification ; pas un SaaS. Linux x64 glibc 2.35+, Windows x64, binaires non signés. Pas de garantie de toutes distributions.
-Pour poursuivre : tester le parcours graphique sur les OS cibles, couverture d’erreurs supplémentaires, traduction des catégories, extension contrôlée des sources.
+## Fonctionnalités conservées
+Guide initial, un/multiples profils locaux consentants, recherche email gratuite XON / HIBP optionnelle avec clé saisie dans l’interface, métadonnées et JSON. Profils persistés sur choix explicite ; clé uniquement en mémoire. Téléphone/pseudo non disponibles. ZIP x64 Windows/Linux construits par Actions après tests. Linux glibc 2.35+. Pas de comptes utilisateurs isolés, pas de SaaS.
+
+## Suite
+Tests graphiques, traduction des catégories, meilleure classification, extensions documentées. Un audit sécurité complet peut nécessiter sources et distribution : ne pas promettre que security.py représente toute la sécurité.

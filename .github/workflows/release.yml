@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python scripts/ai_packs.py --check
       - run: python -m unittest discover -s tests -v
       - run: python -m pip install pyinstaller==6.16.0
       - run: python -m PyInstaller --noconfirm --clean --onedir --name LookMy --add-data "web:web" app.py

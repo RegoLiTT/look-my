@@ -1,31 +1,26 @@
-# Instructions IA — Look My
+# Look My — point d’entrée IA
 
-## Objectif
-Outil de sensibilisation aux fuites pour soi-même/personne consentante. Web local Windows/Linux, débutants, documentation française concise. Gratuit avec API payantes optionnelles.
+Application web locale Windows/Linux, français accessible. Usage pour soi-même/personne consentante. Gratuit + API payantes facultatives. Aucun SaaS.
 
-## Avant modification
-Lire README.md, docs/HANDOFF.md et docs/ROADMAP.md. Inspecter les fichiers et Git réels. Vérifier la documentation officielle avant tout changement de contrat API.
+## Lecture minimale
+1. Identifier le domaine demandé avec `ai/README.md` (petite table).
+2. Lire `ai/CONTRATS.md`, puis **uniquement** les fichiers du domaine listés dans `ai/manifest.json`.
+3. Si un pack `ai/packs/<domaine>.md` a déjà été fourni, il contient consignes, contrats et sources : ne pas tout relire.
+4. Étendre le périmètre seulement si une dépendance concrète le nécessite ; expliquer laquelle. Pour un travail transversal ou une reprise générale, consulter docs/HANDOFF.md et README.md.
 
-## Invariants
-- Distinguer erreur, absence de recherche et absence de résultat.
-- Ne pas inventer dates, certitude, couverture universelle ou identité depuis un prénom.
-- Conserver les sources et annoncer les doublons.
-- Pas de téléchargement de bases volées, de secrets ou d’enregistrements personnels bruts.
-- Pas de recherche de masse ni contournement de quotas.
-- Aucun secret, email réel de test ou rapport privé dans Git.
-- Aucun log sensible ni historique. Profils persistés uniquement sur choix explicite ; clé API en mémoire uniquement.
-- Préserver loopback, contrôle Host/Origin, jeton de session, CSP et textContent.
-- Appeler uniquement les sources sélectionnées.
+Ne pas lire tous les packs, README et toute la passation pour un changement de couleurs.
 
-## Architecture
-app.py : HTTP local, validation, session et limitation.
-providers.py : transport HTTPS fixe, adaptateurs et gravité.
-web/ : HTML/CSS/JS sans compilation.
-tests/ : unittest et serveur HTTP local.
+## Invariants communs
+- Absence de résultat ≠ absence de fuite. Une erreur ne devient pas un résultat négatif.
+- Ne pas inventer dates, certitude, couverture ou identité depuis un prénom.
+- Sources visibles, doublons annoncés, pas de données brutes volées/secrets.
+- Pas de recherche de masse ou contournement de quotas.
+- Aucun secret/profil réel/rapport privé dans Git ; pas de logs sensibles ni historique.
+- Profils sur disque seulement sur choix explicite ; clé en mémoire uniquement.
+- Préserver loopback, Host/Origin, jeton, CSP et rendu textContent.
 
 ## Livraison
-Exécuter `python -m unittest discover -s tests -v`.
-Actualiser la passation : changements, tests réellement exécutés, limites, prochaines étapes.
-Ne jamais annoncer push, test Windows ou API réelle sans preuve.
-
-settings.py : préférences locales opt-in et clé en mémoire. web/setup.js : guide. scripts/ : packaging et test de démarrage. Workflow release : publication après succès Windows/Linux.
+Tests ciblés du domaine, puis suite complète pour un changement transversal : `python -m unittest discover -s tests -v`.
+Régénérer `python scripts/ai_packs.py`, vérifier `python scripts/ai_packs.py --check`, commiter packs et sources ensemble.
+Ne pas modifier les packs manuellement. Adapter le manifeste si un fichier change de nom.
+Ne jamais annoncer push, test Windows, visuel ou API réelle sans preuve. Mettre à jour la passation si l’architecture change.

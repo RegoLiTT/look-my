@@ -41,7 +41,7 @@ def clean(data):
     sources = data.get('sources')
     if not isinstance(sources,list) or not sources or any(not isinstance(s,str) or s not in ('xon','hibp') for s in sources) or len(set(sources)) != len(sources):
         raise ValueError('Choisissez des sources valides.')
-    from app import validate
+    from validation import validate
     result = []
     for profile in profiles:
         if not isinstance(profile,dict): raise ValueError('Profil invalide.')

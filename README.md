@@ -75,11 +75,28 @@ Les catégories restent dans la langue du fournisseur. L’export JSON contient 
 | HIBP refusé | Vérifier clé/abonnement et relancer depuis le terminal configuré |
 | Source injoignable | Vérifier Internet/proxy ; résultat indéterminé |
 
-## Reprendre le projet avec une IA
-Lire [AGENTS.md](AGENTS.md), [la passation](docs/HANDOFF.md) et [la feuille de route](docs/ROADMAP.md).
+## Donner seulement le bon fichier à une IA
+
+**[Choisir mon fichier de travail IA](ai/README.md)**
+
+| Travail souhaité | Fichier prêt à joindre |
+|---|---|
+| Design, couleurs, mise en page | [design.md](ai/packs/design.md) |
+| Guide et interactions | [interface.md](ai/packs/interface.md) |
+| Sécurité | [securite.md](ai/packs/securite.md) |
+| API et gravité des fuites | [sources.md](ai/packs/sources.md) |
+| Profils et préférences | [profils.md](ai/packs/profils.md) |
+| ZIP et installation | [installation.md](ai/packs/installation.md) |
+
+Chaque fichier contient les consignes, les contrats utiles et le code concerné. Pas besoin de joindre tout le projet pour changer le design. Les packs sont générés depuis le code et leur synchronisation est vérifiée sur GitHub.
+
+Pour une IA ayant accès au dépôt : [AGENTS.md](AGENTS.md) indique une lecture ciblée. La [passation](docs/HANDOFF.md) décrit l’architecture complète si nécessaire.
+
 Tests sans email réel ni clé payante :
 ```bash
 python -m unittest discover -s tests -v
+python scripts/ai_packs.py
+python scripts/ai_packs.py --check
 ```
 Adaptez `python` en `python3` ou `py -3` selon votre système.
 
