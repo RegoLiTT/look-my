@@ -32,3 +32,7 @@ Guide initial, un/multiples profils locaux consentants, recherche email gratuite
 
 ## Suite
 Tests graphiques, traduction des catégories, meilleure classification, extensions documentées. Un audit sécurité complet peut nécessiter sources et distribution : ne pas promettre que security.py représente toute la sécurité.
+
+
+## 15 octobre 2026 — intégration hub 0.1
+Ajout du contrat hub-tool.json, des arguments --hub-origin et --hub-parent-pipe, de /api/health et des feuilles de style intégrées. La CSP autorise uniquement l’origine locale validée du hub en mode intégré ; sans cet argument, frame-ancestors reste none et le thème autonome est inchangé. Les jetons et préférences ne sont pas partagés avec le hub. Le processus s’arrête si le parent disparaît (EOF stdin). Les nouveaux tests couvrent origine, CSP et maintien du mode autonome.

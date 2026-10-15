@@ -1,0 +1,27 @@
+/* Applied only when launched with --hub-origin; standalone appearance is unchanged. */
+:root { --bg: var(--hub-bg); --panel: var(--hub-panel); --field: var(--hub-field); --ink: var(--hub-ink); --muted: var(--hub-muted); --accent: var(--hub-accent); --action: var(--hub-accent); --line: var(--hub-line); }
+body { background: transparent; min-height: auto; font-family: var(--hub-font); font-size: 14px; }
+main { max-width: none; padding: 4px 20px 20px; }
+header { justify-content: flex-end; padding: 8px 0 18px; }
+.brand-group, #workspace > .intro { display: none; }
+.header-actions { gap: 8px; }
+.header-actions button { min-height: 36px; padding: 8px 11px; font-size: 12px; }
+#wizard { margin: 0 auto; max-width: none; }
+#wizard h2 { font-size: 23px; }
+.panel, .card { padding: 22px; border-radius: 10px; background: #111c2b88; box-shadow: none; }
+.layout { grid-template-columns: 1fr; gap: 18px; }
+.panel-heading { margin-bottom: 20px; }
+.heading-icon { background: #e1b85a12; color: var(--hub-accent); border-color: #e1b85a40; }
+input[type=email], input[type=password], input[type=text], select { border-color: #4b566b; min-height: 44px; }
+button { color: #172134; }
+button:hover:not(:disabled) { background: #f0cc7d; }
+button.secondary { color: var(--hub-ink); border-color: #4b566b; }
+button.secondary:hover:not(:disabled) { background: #27364b; border-color: var(--hub-accent); }
+input[type=checkbox], input[type=radio] { accent-color: var(--hub-accent); }
+#check fieldset .choice:has(input:checked), #wizard .choice:has(input:checked:not(:disabled)) { border-color: #b99448; background: #e1b85a0c; }
+.profile-row { background: #101b2b; }
+.badge { background: #e1b85a12; border-color: #a88b4c; }
+.notice { border-left-color: #b99448; }
+:focus-visible { outline-color: var(--hub-accent); }
+footer { text-align: left; padding: 22px 0 0; }
+@media(max-width:600px) { main { padding: 0 12px 16px; } .panel, .card { padding: 16px; } }

@@ -1,4 +1,5 @@
 """Politique locale : origine, session, en-têtes et cadence des recherches."""
+import re
 import secrets
 import threading
 import time
@@ -48,3 +49,22 @@ class SearchGate:
 
 
 SEARCH_GATE = SearchGate()
+
+
+
+def valid_hub_origin(origin):
+    """Only a single canonical loopback HTTP origin can frame an embedded tool."""
+    if not isinstance(origin, str):
+        return False
+    match = re.fullmatch(r'http://127\.0\.0\.1:([1-9][0-9]{0,4})', origin)
+    return bool(match and int(match.group(1)) <= 65535)
+
+
+def response_headers(hub_origin=None):
+    headers = dict(RESPONSE_HEADERS)
+    if hub_origin is not None:
+        if not valid_hub_origin(hub_origin):
+            raise ValueError('Origine du hub invalide.')
+        headers['Content-Security-Policy'] = headers['Content-Security-Policy'].replace(
+            "frame-ancestors 'none'", 'frame-ancestors ' + hub_origin)
+    return headers

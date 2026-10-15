@@ -42,33 +42,57 @@ Bind 127.0.0.1, Host/Origin contrôlés, jeton aléatoire, CSP restrictive, no-s
 Les binaires embarquent web/ ; tout déplacement de ressources doit être coordonné avec le packaging et les routes statiques.
 
 
+## Hub local (contrat loopback-frame-v1)
+Mode autonome inchangé. `--hub-origin http://127.0.0.1:<port>` autorise uniquement cette origine comme frame-ancestors et charge web/hub-theme.css puis web/embedded.css. Origin/Host, jeton et restrictions de recherche restent propres à Look My. GET /api/health → {id:'look-my', integration:'loopback-frame-v1'}. Avec --hub-origin, première ligne stdout JSON {event:'ready', port:<port réel>}. --hub-parent-pipe arrête le serveur quand stdin ferme. Aucun CORS ni clé transmise au hub.
+
+
 ## Code ciblé
 Les empreintes permettent de détecter un contexte devenu ancien avant application d’un patch. Ne pas exécuter ces blocs en bloc : chaque section est un fichier distinct.
 
 
 ### `app.py`
-SHA-256 : `3f651e7e214718df2db1fc8eec23949c56d8671e02e85899d02e306ecd46bbaf`
+SHA-256 : `3db873a45a0060c70857c7d909ccca0aea0b1063716ebc877707ef2d6951321b`
 
 ````python
-"""Point d’entrée : arguments, serveur loopback et ouverture du navigateur."""
+"""Point d’entrée autonome ou intégré au hub, toujours en loopback."""
 import argparse
+import json
+import threading
 import webbrowser
 from http.server import ThreadingHTTPServer
 from server import Handler
+import security
 
 
 def main():
     parser = argparse.ArgumentParser(description="Look My — vérification locale de fuites par email")
-    parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument('--port', type=int, default=8765)
+    parser.add_argument('--no-browser', action='store_true')
+    parser.add_argument('--hub-origin', help='Origine exacte du hub local autorisé à intégrer l’interface')
+    parser.add_argument('--hub-parent-pipe', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.hub_origin and not security.valid_hub_origin(args.hub_origin):
+        parser.error('Le hub doit utiliser http://127.0.0.1:<port>.')
+    if not 0 <= args.port <= 65535:
+        parser.error('Port invalide.')
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+        server = ThreadingHTTPServer(('127.0.0.1', args.port), Handler)
     except OSError:
-        parser.exit(1, "Port indisponible. Essayez : python app.py --port 8766\n")
-    print(f"Look My : http://127.0.0.1:{server.server_port} — Ctrl+C pour arrêter.")
+        parser.exit(1, 'Port indisponible. Essayez : python app.py --port 8766\n')
+    server.daemon_threads = True
+    server.hub_origin = args.hub_origin
+    if args.hub_origin:
+        print(json.dumps({'event': 'ready', 'port': server.server_port}), flush=True)
+    else:
+        print(f'Look My : http://127.0.0.1:{server.server_port} — Ctrl+C pour arrêter.', flush=True)
     if not args.no_browser:
-        webbrowser.open(f"http://127.0.0.1:{server.server_port}")
+        webbrowser.open(f'http://127.0.0.1:{server.server_port}')
+    if args.hub_parent_pipe:
+        import sys
+        def watch_parent():
+            sys.stdin.buffer.read(1)
+            server.shutdown()
+        threading.Thread(target=watch_parent, daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -77,7 +101,7 @@ def main():
         server.server_close()
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
 ````
 
@@ -237,4 +261,23 @@ jobs:
         shell: bash
         run: |
           gh release create "v0.2.${RUN_NUMBER}" packages/* --target "$COMMIT_SHA" --title "Look My portable v0.2.${RUN_NUMBER}" --notes "Windows x64 et Linux x64 (glibc 2.35+, par exemple Ubuntu 22.04+). Téléchargez le ZIP adapté, décompressez tout et lancez LookMy. Python est inclus. Guide au premier lancement : profils, sources, clé API facultative. Tests automatisés et démarrage des exécutables validés sur les runners ; API réelles et interface graphique non validées par cette construction."
+````
+
+
+### `hub-tool.json`
+SHA-256 : `de4aaa70f9136519c46ceb2e2cccd728012aa15f9096e321ca6903831cd0d6a9`
+
+````text
+{
+  "schema_version": 1,
+  "id": "look-my",
+  "name": "look my",
+  "description": "Vérifiez l’exposition de votre adresse email dans les fuites connues.",
+  "category": "Confidentialité",
+  "version": "0.2.1+hub.1",
+  "integration": "loopback-frame-v1",
+  "entrypoint": "app.py",
+  "repository": "https://github.com/RegoLiTT/look-my",
+  "upstream_commit": "c0922863c1420be6217556059e7608e263249416"
+}
 ````

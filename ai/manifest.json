@@ -2,42 +2,88 @@
   "design": {
     "title": "Design : apparence et mise en page",
     "goal": "Modifier les couleurs, espacements, typographie, responsive et structure visuelle. Commencer par web/style.css. Ne pas modifier les identifiants DOM ni les contrats de formulaire.",
-    "files": ["web/style.css", "web/index.html"],
+    "files": [
+      "web/style.css",
+      "web/index.html",
+      "web/hub-theme.css",
+      "web/embedded.css"
+    ],
     "tests": "Lancer l’application puis vérifier guide, recherche, résultats, mobile et navigation clavier. Une validation visuelle est requise pour déclarer le design vérifié.",
     "boundary": "Pour modifier clics, navigation ou règles de formulaire, demander le pack interface. Pour changer CSP ou ajouter des ressources externes, demander le pack securite."
   },
   "interface": {
     "title": "Interface : guide, formulaires et interactions",
     "goal": "Modifier le parcours utilisateur, le guide et les interactions navigateur. Conserver les contrats HTTP et ne pas exposer les clés.",
-    "files": ["web/index.html", "web/app.js", "web/setup.js"],
+    "files": [
+      "web/index.html",
+      "web/app.js",
+      "web/setup.js"
+    ],
     "tests": "node --check web/app.js ; node --check web/setup.js. Tester ensuite le parcours navigateur. Aucun test visuel automatique n’est fourni.",
     "boundary": "Pour l’apparence, demander design. Pour les changements de réponse HTTP ou de stockage, demander profils ou securite."
   },
   "securite": {
     "title": "Sécurité : protections locales et données sensibles",
     "goal": "Auditer ou modifier les protections locales, les limites réseau et la confidentialité. Lire security.py d’abord. Le pack inclut les points d’intégration pour éviter un audit du seul fichier de politique.",
-    "files": ["security.py", "validation.py", "transport.py", "errors.py", "settings.py", "server.py", "app.py", "web/app.js", "web/setup.js", "tests/test_security.py", "tests/test_server.py", "tests/test_settings.py"],
+    "files": [
+      "security.py",
+      "validation.py",
+      "transport.py",
+      "errors.py",
+      "settings.py",
+      "server.py",
+      "app.py",
+      "web/app.js",
+      "web/setup.js",
+      "tests/test_security.py",
+      "tests/test_server.py",
+      "tests/test_settings.py",
+      "tests/test_integration.py"
+    ],
     "tests": "python -m unittest discover -s tests -p 'test_security.py' -v ; python -m unittest discover -s tests -p 'test_server.py' -v ; python -m unittest discover -s tests -p 'test_settings.py' -v. Suite complète avant livraison.",
     "boundary": "Ce pack ne constitue pas un audit exhaustif des sources ou de la chaîne de distribution. Si une vulnérabilité concerne ces zones, demander sources ou installation et préciser l’extension du périmètre."
   },
   "sources": {
     "title": "Sources : API, résultats et gravité",
     "goal": "Ajouter ou corriger un fournisseur, ses métadonnées et la classification de gravité. Vérifier les contrats API officiels avant changement.",
-    "files": ["providers.py", "sources/__init__.py", "sources/xon.py", "sources/hibp.py", "scoring.py", "transport.py", "errors.py", "tests/test_sources.py"],
+    "files": [
+      "providers.py",
+      "sources/__init__.py",
+      "sources/xon.py",
+      "sources/hibp.py",
+      "scoring.py",
+      "transport.py",
+      "errors.py",
+      "tests/test_sources.py"
+    ],
     "tests": "python -m unittest discover -s tests -p 'test_sources.py' -v. Utiliser des réponses simulées, pas d’emails réels ni de clés.",
     "boundary": "Un nouveau fournisseur nécessite aussi le choix de source dans validation.py, settings.py et l’interface : demander les packs correspondants. api_key() est fourni par settings.py et ne doit jamais être journalisé."
   },
   "profils": {
     "title": "Profils : préférences et premier lancement",
     "goal": "Modifier les profils, les préférences et leur conservation facultative. Garder la clé en mémoire seulement.",
-    "files": ["settings.py", "validation.py", "web/setup.js", "web/index.html", "tests/test_settings.py"],
+    "files": [
+      "settings.py",
+      "validation.py",
+      "web/setup.js",
+      "web/index.html",
+      "tests/test_settings.py"
+    ],
     "tests": "python -m unittest discover -s tests -p 'test_settings.py' -v. Vérifier le redémarrage avec et sans mémorisation, puis l’effacement.",
     "boundary": "La couche HTTP est décrite dans les contrats ; si les routes changent, demander securite. Pour le rendu visuel, demander design."
   },
   "installation": {
     "title": "Installation : lancement, ZIP et releases",
     "goal": "Modifier le lancement, les archives autonomes et leur publication GitHub. Ne publier qu’après succès des deux plateformes.",
-    "files": ["app.py", "Lancer-Windows.cmd", "Lancer-Linux.sh", "scripts/package.py", "scripts/smoke.py", ".github/workflows/release.yml"],
+    "files": [
+      "app.py",
+      "Lancer-Windows.cmd",
+      "Lancer-Linux.sh",
+      "scripts/package.py",
+      "scripts/smoke.py",
+      ".github/workflows/release.yml",
+      "hub-tool.json"
+    ],
     "tests": "Workflow Windows/Linux : unittest, PyInstaller, smoke.py, package.py. Vérifier les assets et leurs checksums dans la release, sans annoncer un succès sur la seule création du workflow.",
     "boundary": "Le serveur est server.Handler et web/ doit rester embarqué. Demander securite si le bind ou les accès changent. Le pack suffit pour comprendre le packaging, mais construire exige le checkout complet."
   }

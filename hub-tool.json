@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "look-my",
+  "name": "look my",
+  "description": "Vérifiez l’exposition de votre adresse email dans les fuites connues.",
+  "category": "Confidentialité",
+  "version": "0.2.1+hub.1",
+  "integration": "loopback-frame-v1",
+  "entrypoint": "app.py",
+  "repository": "https://github.com/RegoLiTT/look-my",
+  "upstream_commit": "c0922863c1420be6217556059e7608e263249416"
+}
