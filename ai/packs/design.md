@@ -47,218 +47,140 @@ Les empreintes permettent de détecter un contexte devenu ancien avant applicati
 
 
 ### `web/style.css`
-SHA-256 : `28bfeb5557aeae8ecd9f2a741aa68861b98bc61f71b78c5416ad6f9ab0be5676`
+SHA-256 : `32cc9c8e6c1fe8b3e48acef31bb33b41b4c31d147a73e55bb8913c47f7b50afc`
 
 ````css
-:root{
-  color-scheme:dark;
-  --bg:#0c1220;
-  --panel:#151e30;
-  --ink:#edf4ff;
-  --muted:#aebdd4;
-  --accent:#7ce4ca}
-*{
-  box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font:17px/1.65 system-ui,sans-serif}
-main{
-  max-width:1120px;
-  margin:auto;
-  padding:32px 24px}
-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center}
-.brand{
-  font-weight:800;
-  letter-spacing:.13em;
-  text-decoration:none;
-  color:var(--ink)}
-.pill,.eyebrow{
-  font-size:12px;
-  letter-spacing:.13em;
-  color:var(--accent)}
-.pill{
-  border:1px solid #385263;
-  padding:5px 13px;
-  border-radius:30px}
-.intro{
-  padding:52px 0 26px}
-h1{
-  font-size:clamp(32px,5vw,55px);
-  line-height:1.14;
-  letter-spacing:-.035em;
-  margin:16px 0}
-h2{
-  font-size:23px;
-  margin:0 0 20px}
-h3{
-  font-size:18px}
-p{
-  color:var(--muted)}
-.layout{
-  display:grid;
-  grid-template-columns:1.35fr 1fr;
-  gap:24px}
-.panel,.card{
-  background:var(--panel);
-  padding:28px;
-  border:1px solid #2c3850;
-  border-radius:18px}
-label{
-  display:block}
-input[type=email]{
-  width:100%;
-  padding:14px;
-  background:#0c1423;
-  color:var(--ink);
-  border:1px solid #506078;
-  border-radius:9px;
-  font:inherit;
-  margin:10px 0 20px}
-fieldset{
-  border:0;
-  padding:0;
-  margin:0}
-legend{
-  margin-bottom:10px}
-.choice{
-  display:flex;
-  gap:12px;
-  align-items:flex-start;
-  margin:12px 0}
-input[type=checkbox]{
-  width:19px;
-  height:19px;
-  accent-color:var(--accent);
-  flex-shrink:0;
-  margin-top:5px}
-small{
-  display:block;
-  color:var(--muted)}
-.notice{
-  font-size:14px;
-  border-left:3px solid var(--accent);
-  padding-left:12px}
-.consent{
-  font-size:15px;
-  margin:20px 0}
-button{
-  font:inherit;
-  font-weight:700;
-  border:0;
-  background:var(--accent);
-  color:#082b29;
-  padding:12px 20px;
-  border-radius:9px;
-  cursor:pointer}
-button:disabled{
-  opacity:.6;
-  cursor:wait}
-button.secondary{
-  background:#273d54;
-  color:var(--ink);
-  font-size:14px}
-hr{
-  border:0;
-  border-top:1px solid #34405a;
-  margin:24px 0}
-summary{
-  cursor:pointer;
-  color:var(--accent)}
-code{
-  font-size:14px;
-  overflow-wrap:anywhere}
-footer{
-  font-size:13px;
-  color:var(--muted);
-  padding:38px 0}
-a{
-  color:var(--accent)}
-#results{
-  margin-top:32px}
-.result-head{
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  align-items:center}
-.result-head h2{
-  margin:0}
-.card{
-  margin:16px 0}
-.card h3{
-  margin:0}
-.badge{
-  display:inline-block;
-  border:1px solid #61758f;
-  border-radius:20px;
-  padding:2px 12px;
-  font-size:13px;
-  margin:10px 0}
-.card p{
-  margin:8px 0}
-.error{
-  color:#ffc4bb}
-.source-status{
-  font-size:15px}
-li{
-  margin:10px 0}
-:focus-visible{
-  outline:3px solid var(--accent);
-  outline-offset:4px}
-[hidden]{
-  display:none!important}
-@media(max-width:750px){
-  .layout{
-  grid-template-columns:1fr}
-.panel,.card{
-  padding:20px}
-.intro{
-  padding-top:30px}
-.result-head{
-  align-items:flex-start;
-  flex-direction:column}
+/* Bleu nocturne — local system fonts, no external assets. */
+:root {
+  color-scheme: dark;
+  --bg: #0b1120;
+  --panel: #131e32;
+  --field: #0d1728;
+  --ink: #eef3ff;
+  --muted: #b4c2da;
+  --accent: #82b5ff;
+  --action: #1762e8;
+  --line: #304563;
 }
-
-.toolbar{
-  display:flex;
-  gap:12px;
-  flex-wrap:wrap;
-  margin:20px 0}
-input[type=password],input[type=text],select{
-  display:block;
-  width:100%;
-  padding:12px;
-  background:#0c1423;
-  color:var(--ink);
-  border:1px solid #506078;
-  border-radius:9px;
-  font:inherit;
-  margin:10px 0 20px}
-.profile-row{
-  padding:18px;
-  border:1px solid #34405a;
-  border-radius:12px;
-  margin:16px 0}
-#wizard{
-  margin-top:28px;
-  max-width:800px}
-input:disabled{
-  opacity:.5}
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(ellipse at 50% 0%, #11213d 0, var(--bg) 60%); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; }
+main { max-width: 1440px; margin: auto; padding: 36px 40px 0; }
+header, .brand-group, .toolbar { display: flex; align-items: center; gap: 16px; }
+header { justify-content: space-between; flex-wrap: wrap; }
+.brand-group { gap: 18px; }
+.brand { color: var(--ink); font-size: 36px; font-weight: 800; letter-spacing: -.065em; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.pill { padding: 4px 11px; border: 1px solid #284c7f; border-radius: 7px; color: #a4caff; background: #142b50; font-size: 11px; font-weight: 750; letter-spacing: .12em; white-space: nowrap; }
+.toolbar { flex-wrap: wrap; margin: 24px 0 0; gap: 12px; }
+.header-actions { margin: 0; }
+.intro { padding: 64px 0 40px; text-align: center; }
+.eyebrow { color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: .15em; }
+h1 { font-size: clamp(32px, 3.6vw, 52px); line-height: 1.17; letter-spacing: -.045em; margin: 12px 0 16px; text-wrap: balance; }
+.intro > p:last-child { margin: 0; font-size: clamp(16px, 1.6vw, 21px); }
+h2 { margin: 0 0 20px; font-size: 23px; line-height: 1.3; letter-spacing: -.03em; }
+h3 { font-size: 16px; line-height: 1.5; }
+p { color: var(--muted); }
+.layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+.layout > *, .panel-heading > div, .explanation > div { min-width: 0; }
+.panel, .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 30px; box-shadow: 0 12px 40px #00000012; }
+.panel-heading { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+.panel-heading h2 { margin: 0 0 5px; }
+.panel-heading p { margin: 0; font-size: 14px; }
+.heading-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px; border: 1px solid #29476d; border-radius: 12px; background: #1a2f4d; color: var(--accent); font-size: 26px; font-weight: 650; }
+label { display: block; font-size: 14px; font-weight: 550; }
+input[type=email], input[type=password], input[type=text], select { display: block; width: 100%; min-width: 0; min-height: 48px; padding: 12px 14px; background: var(--field); color: var(--ink); border: 1px solid #536b8b; border-radius: 9px; font: inherit; margin: 8px 0 20px; }
+input::placeholder { color: #99acc8; opacity: 1; }
+input:hover, select:hover { border-color: #82a2ce; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.choice { display: flex; gap: 13px; align-items: flex-start; margin: 12px 0; cursor: pointer; }
+#check fieldset .choice { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); }
+#check fieldset .choice:has(input:checked) { border-color: #65a5ff; background: #152c4e; }
+#check fieldset .choice:hover { border-color: #82a2ce; }
+input[type=checkbox], input[type=radio] { width: 19px; height: 19px; accent-color: var(--action); flex-shrink: 0; margin: 3px 0 0; cursor: pointer; }
+small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; margin-top: 2px; }
+.notice { font-size: 13px; border-left: 2px solid #5986c6; padding: 3px 0 3px 12px; line-height: 1.6; }
+.consent { font-size: 14px; font-weight: 400; margin: 22px 0; color: var(--muted); }
+button { font: inherit; font-size: 14px; font-weight: 650; border: 1px solid transparent; background: var(--action); color: #fff; padding: 12px 18px; min-height: 46px; border-radius: 9px; cursor: pointer; transition: background-color .15s, border-color .15s; }
+button:hover:not(:disabled) { background: #124fc3; }
+button:disabled { opacity: .55; cursor: wait; }
+button.secondary { background: var(--field); color: var(--ink); border-color: #486285; }
+button.secondary:hover:not(:disabled) { background: #1c2f4d; border-color: var(--accent); }
+#submit { width: 100%; font-size: 16px; }
+.explanation { display: flex; gap: 16px; padding: 20px; margin: 14px 0; border: 1px solid; border-radius: 11px; }
+.explanation h3 { margin: 0 0 5px; }
+.explanation p { margin: 0; font-size: 14px; }
+.match { background: #2b2233; border-color: #704353; }
+.no-match { background: #122f39; border-color: #2b6270; }
+.incomplete { background: #1a2b45; border-color: #3e6088; }
+.status-icon { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 50%; font-size: 21px; font-weight: 750; }
+.match .status-icon { color: #ffdce0; background: #8d334a; }
+.no-match .status-icon { color: #d3fff0; background: #176c61; }
+.incomplete .status-icon { color: #e7efff; background: #355c93; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.explanation-panel > p, details p { font-size: 14px; }
+summary { cursor: pointer; color: var(--accent); font-size: 14px; padding: 6px 0; }
+a { color: var(--accent); text-underline-offset: 3px; }
+code { font-size: 14px; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 12px; text-align: center; padding: 30px 0; }
+.footer-note { font-size: 13px; margin: 0 0 12px; }
+#results { margin-top: 36px; }
+.result-head { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.result-head h2 { margin: 0; }
+.card { margin: 16px 0; overflow-wrap: anywhere; }
+.card h3 { margin: 0; font-size: 19px; }
+.card p { margin: 8px 0; font-size: 14px; }
+.badge { display: inline-block; border: 1px solid #5c7ba5; background: #1b3050; border-radius: 6px; padding: 3px 10px; font-size: 13px; margin: 10px 0; }
+.error { color: #ffb9bf; }
+.source-status { font-size: 14px; }
+li { margin: 10px 0; }
+#wizard { max-width: 820px; margin: 48px auto 0; }
+#wizard > .eyebrow { margin-top: 0; }
+#wizard h2 { font-size: 28px; }
+#wizard h3 { font-size: 19px; }
+#wizard .choice { padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--field); font-weight: 400; }
+#wizard .choice:has(input:checked:not(:disabled)) { border-color: #65a5ff; }
+.profile-row { padding: 20px; border: 1px solid var(--line); border-radius: 12px; margin: 18px 0; background: #0e192b; }
+input:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #9bc6ff; outline-offset: 4px; }
+[hidden] { display: none !important; }
+@media (max-width: 1000px) {
+  main { padding: 28px 24px 0; }
+  .layout { grid-template-columns: 1fr; }
+  .intro { padding: 44px 0 32px; }
+}
+@media (max-width: 600px) {
+  main { padding: 22px 16px 0; }
+  header { gap: 20px; }
+  .brand { font-size: 32px; }
+  .header-actions { width: 100%; gap: 8px; }
+  .header-actions button { flex: 1 1 140px; padding: 10px; font-size: 12px; }
+  .panel, .card { padding: 20px; border-radius: 12px; }
+  .intro { padding: 32px 0 26px; text-align: left; }
+  .intro .eyebrow { font-size: 10px; }
+  h2 { font-size: 21px; }
+  .panel-heading { gap: 12px; margin-bottom: 22px; }
+  .heading-icon { flex-basis: 38px; height: 38px; font-size: 23px; }
+  .explanation { padding: 16px; gap: 12px; }
+  .status-icon { flex-basis: 28px; height: 28px; font-size: 18px; }
+  .result-head { align-items: flex-start; flex-direction: column; }
+  #wizard { margin-top: 28px; }
+  #wizard h2 { font-size: 24px; }
+  .profile-row { padding: 14px; }
+  .toolbar button { flex-grow: 1; }
+  footer { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
 ````
 
 
 ### `web/index.html`
-SHA-256 : `ff712b4cea0f57c34d2cdcd2fe66a8ff71e9553c15a4feb8dd8ebfd02e27ae23`
+SHA-256 : `6ec37ab18c8e312fdf1e1491aea46e31c70d96e0614c47588d8e6e6022bdccd3`
 
 ````html
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Look My · Vérifier mes données</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/setup.js" defer></script></head>
-<body><main><header><a href="/" class="brand">◈ LOOK MY</a><span class="pill">LOCAL · v0.2</span></header>
-<div class="toolbar"><button id="configure" class="secondary">Configurer / mes profils</button><button id="forget" class="secondary">Effacer mes préférences</button></div>
+<body><main><header><div class="brand-group"><a href="/" class="brand" aria-label="Look My, accueil">look my</a><span class="pill">LOCAL · v0.2</span></div>
+<div class="toolbar header-actions"><button id="configure" class="secondary">Configurer / mes profils</button><button id="forget" class="secondary">Effacer mes préférences</button></div></header>
 <section id="wizard" class="panel" hidden aria-labelledby="wizard-title">
 <p class="eyebrow" id="step-label">BIENVENUE · ÉTAPE 1 SUR 3</p><h2 id="wizard-title" tabindex="-1">Préparons votre première vérification</h2>
 <form id="setup-form">
@@ -271,12 +193,15 @@ SHA-256 : `ff712b4cea0f57c34d2cdcd2fe66a8ff71e9553c15a4feb8dd8ebfd02e27ae23`
 <div data-step="2" hidden><h3>Choisissez vos sources</h3><label class="choice"><input id="setup-xon" type="checkbox" checked>XposedOrNot — gratuit, prêt à utiliser</label><label class="choice"><input id="setup-hibp" type="checkbox">Have I Been Pwned — abonnement facultatif</label>
 <div id="key-section" hidden><ol><li><a href="https://haveibeenpwned.com/API/Key" target="_blank" rel="noreferrer">Ouvrir le site officiel et obtenir ma clé ↗</a></li><li>Choisissez l’abonnement chez le fournisseur.</li><li>Revenez ici et collez votre clé.</li></ol><label for="api-key">Clé API HIBP</label><input id="api-key" type="password" autocomplete="off" maxlength="32" spellcheck="false"><p id="key-state"></p><p>La clé reste en mémoire jusqu’à l’arrêt de Look My. Elle n’est jamais enregistrée dans les préférences. Vous devrez la ressaisir au prochain lancement.</p></div><p>Votre email est transmis uniquement aux sources cochées lors d’une recherche. Aucun paiement n’est demandé par Look My.</p></div>
 <p id="setup-error" class="error" role="alert"></p><div class="toolbar"><button type="button" id="prev" class="secondary">Retour</button><button type="button" id="next">Continuer →</button><button type="submit" id="finish" hidden>Terminer la configuration</button><button type="button" id="cancel-setup" class="secondary" hidden>Annuler</button></div></form></section>
-<div id="workspace" hidden><section class="intro"><p class="eyebrow">REPRENEZ LE CONTRÔLE DE VOS DONNÉES</p><h1>Vos données ont-elles<br>été exposées ?</h1><p>Consultez les fuites connues et identifiez les actions à entreprendre.</p></section>
-<div class="layout"><section class="panel"><h2>Vérifier une adresse email</h2><form id="check"><label for="profile-select">Profil actif</label><select id="profile-select"></select><label for="email">Adresse à vérifier</label><input id="email" type="email" maxlength="254" placeholder="vous@exemple.fr" required autocomplete="off" spellcheck="false">
+<div id="workspace" hidden><section class="intro"><p class="eyebrow">REPRENEZ LE CONTRÔLE DE VOS DONNÉES</p><h1>Vos données ont-elles été exposées ?</h1><p>Consultez les fuites connues et identifiez les actions à entreprendre.</p></section>
+<div class="layout"><section class="panel search-panel"><div class="panel-heading"><span class="heading-icon" aria-hidden="true">↗</span><div><h2>Vérifier une adresse email</h2><p>Consultez les fuites connues via les sources ci-dessous.</p></div></div><form id="check"><label for="profile-select">Profil actif</label><select id="profile-select"></select><label for="email">Adresse à vérifier</label><input id="email" type="email" maxlength="254" placeholder="vous@exemple.fr" required autocomplete="off" spellcheck="false">
 <fieldset><legend>Sources à consulter</legend><label class="choice"><input type="checkbox" id="xon" checked> <span><strong>XposedOrNot</strong><small>Gratuit · sans clé API</small></span></label><label class="choice"><input type="checkbox" id="hibp"> <span><strong>Have I Been Pwned</strong><small>Option payante · votre clé API requise</small></span></label></fieldset>
 <p class="notice">Votre email est transmis aux sources cochées. L’application ne conserve aucun historique et ne transmet pas vos recherches à GitHub.</p>
 <label class="choice consent"><input id="consent" type="checkbox" required><span>Je vérifie mes données ou celles d’une personne ayant donné son accord.</span></label><button id="submit">Vérifier mon exposition →</button></form></section>
-<aside class="panel"><h2>Comprendre le résultat</h2><p><strong>Une correspondance</strong> indique que la source associe cet email à une fuite. Elle ne prouve pas un accès actuel au compte.</p><p><strong>Aucun résultat</strong> ne garantit pas l’absence de fuite.</p><p><strong>Une source en erreur</strong> signifie que la vérification est incomplète.</p><hr><h3>Et le téléphone ou le pseudo ?</h3><p>Prévus après validation d’une source fiable. Un prénom seul ne permet pas une identification sûre.</p><details><summary>Activer l’option payante</summary><p>Cliquez sur « Configurer / mes profils ». Le guide propose le lien officiel et un champ de saisie de votre clé.</p></details></aside></div>
+<aside class="panel explanation-panel"><div class="panel-heading"><span class="heading-icon" aria-hidden="true">i</span><div><h2>Comprendre le résultat</h2><p>Quelques repères pour interpréter votre vérification.</p></div></div>
+<div class="explanation match"><span class="status-icon" aria-hidden="true">!</span><div><h3>Une correspondance</h3><p>La source associe cet email à une fuite. Cela ne prouve pas un accès actuel au compte.</p></div></div>
+<div class="explanation no-match"><span class="status-icon" aria-hidden="true">✓</span><div><h3>Aucun résultat</h3><p>Ne garantit pas l’absence de fuite. Certaines fuites peuvent ne pas être référencées.</p></div></div>
+<div class="explanation incomplete"><span class="status-icon" aria-hidden="true">i</span><div><h3>Une source en erreur</h3><p>La vérification est incomplète : la source n’a pas pu être interrogée correctement.</p></div></div><hr><h3>Et le téléphone ou le pseudo ?</h3><p>Prévus après validation d’une source fiable. Un prénom seul ne permet pas une identification sûre.</p><details><summary>Activer l’option payante</summary><p>Cliquez sur « Configurer / mes profils ». Le guide propose le lien officiel et un champ de saisie de votre clé.</p></details></aside></div>
 <section id="results" aria-live="polite" aria-busy="false" hidden><div class="result-head"><h2 id="summary"></h2><button id="export" class="secondary" hidden>Exporter JSON</button></div><p id="meta"></p><div id="sources"></div><div id="cards"></div><section class="panel" id="advice" hidden><h2>Vos prochaines actions</h2><ul><li>Remplacez les mots de passe exposés ou réutilisés par des mots de passe uniques.</li><li>Activez l’authentification multifacteur ; vérifiez les sessions et connexions récentes.</li><li>Méfiez-vous des messages ciblés utilisant vos informations personnelles.</li><li>Si des données bancaires sont concernées, contactez votre banque.</li></ul></section></section>
-</div><footer>Look My est gratuit. Les fournisseurs fixent leurs abonnements et quotas.<br>Sources : <a href="https://xposedornot.com" target="_blank" rel="noreferrer">XposedOrNot</a> · <a href="https://haveibeenpwned.com" target="_blank" rel="noreferrer">Have I Been Pwned</a>. Les résultats restent propres à chaque source.</footer></main></body></html>
+</div><footer><p class="footer-note">Aucun historique conservé · Votre email est transmis uniquement aux sources choisies.</p>Look My est gratuit. Les fournisseurs fixent leurs abonnements et quotas.<br>Sources : <a href="https://xposedornot.com" target="_blank" rel="noreferrer">XposedOrNot</a> · <a href="https://haveibeenpwned.com" target="_blank" rel="noreferrer">Have I Been Pwned</a>. Les résultats restent propres à chaque source.</footer></main></body></html>
 ````
