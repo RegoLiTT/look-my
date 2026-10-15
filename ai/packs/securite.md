@@ -42,15 +42,20 @@ Bind 127.0.0.1, Host/Origin contrôlés, jeton aléatoire, CSP restrictive, no-s
 Les binaires embarquent web/ ; tout déplacement de ressources doit être coordonné avec le packaging et les routes statiques.
 
 
+## Hub local (contrat loopback-frame-v1)
+Mode autonome inchangé. `--hub-origin http://127.0.0.1:<port>` autorise uniquement cette origine comme frame-ancestors et charge web/hub-theme.css puis web/embedded.css. Origin/Host, jeton et restrictions de recherche restent propres à Look My. GET /api/health → {id:'look-my', integration:'loopback-frame-v1'}. Avec --hub-origin, première ligne stdout JSON {event:'ready', port:<port réel>}. --hub-parent-pipe arrête le serveur quand stdin ferme. Aucun CORS ni clé transmise au hub.
+
+
 ## Code ciblé
 Les empreintes permettent de détecter un contexte devenu ancien avant application d’un patch. Ne pas exécuter ces blocs en bloc : chaque section est un fichier distinct.
 
 
 ### `security.py`
-SHA-256 : `d21a8bfd6e9eb5b1099747f0cb00f8f147f7897b2b2735d123e7e187ee782315`
+SHA-256 : `990b649be6a127e3dc52a6c56849443c4b852c853dffd692b43851608f7dbed2`
 
 ````python
 """Politique locale : origine, session, en-têtes et cadence des recherches."""
+import re
 import secrets
 import threading
 import time
@@ -100,6 +105,25 @@ class SearchGate:
 
 
 SEARCH_GATE = SearchGate()
+
+
+
+def valid_hub_origin(origin):
+    """Only a single canonical loopback HTTP origin can frame an embedded tool."""
+    if not isinstance(origin, str):
+        return False
+    match = re.fullmatch(r'http://127\.0\.0\.1:([1-9][0-9]{0,4})', origin)
+    return bool(match and int(match.group(1)) <= 65535)
+
+
+def response_headers(hub_origin=None):
+    headers = dict(RESPONSE_HEADERS)
+    if hub_origin is not None:
+        if not valid_hub_origin(hub_origin):
+            raise ValueError('Origine du hub invalide.')
+        headers['Content-Security-Policy'] = headers['Content-Security-Policy'].replace(
+            "frame-ancestors 'none'", 'frame-ancestors ' + hub_origin)
+    return headers
 ````
 
 
@@ -280,7 +304,7 @@ def api_key():
 
 
 ### `server.py`
-SHA-256 : `da25a1ce774467a694c457deea9d41257878b59d40976073f5fdbd46a624a07c`
+SHA-256 : `8f0638bbda808340397330ce842e45dcc867f42d25592371435e9c0259a87c9b`
 
 ````python
 """Routes HTTP : relie l’interface aux services, sans règles de sécurité inline."""
@@ -309,7 +333,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(raw)))
-        for name, value in security.RESPONSE_HEADERS.items():
+        for name, value in security.response_headers(getattr(self.server, 'hub_origin', None)).items():
             self.send_header(name, value)
         self.end_headers()
         self.wfile.write(raw)
@@ -320,6 +344,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.trusted():
             return self.reply(403, {"error": "Origine refusée."})
+        if self.path == "/api/health":
+            return self.reply(200, {"id": "look-my", "integration": "loopback-frame-v1"})
         if self.path == "/api/session":
             return self.reply(200, {"token": security.TOKEN})
         if self.path == "/api/settings":
@@ -327,10 +353,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(403, {"error": "Session refusée."})
             return self.reply(200, settings.load())
         files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"), "/setup.js": ("setup.js", "text/javascript")}
+        if getattr(self.server, 'hub_origin', None):
+            files['/hub-theme.css'] = ('hub-theme.css', 'text/css')
+            files['/embedded.css'] = ('embedded.css', 'text/css')
         if self.path not in files:
             return self.reply(404, {"error": "Introuvable."})
         file, mime = files[self.path]
-        self.reply(200, (ROOT / file).read_bytes(), mime + "; charset=utf-8")
+        raw = (ROOT / file).read_bytes()
+        if self.path == '/' and getattr(self.server, 'hub_origin', None):
+            raw = raw.replace(b'</head>', b'<link rel="stylesheet" href="/hub-theme.css"><link rel="stylesheet" href="/embedded.css"></head>')
+        self.reply(200, raw, mime + "; charset=utf-8")
 
     def do_POST(self):
         if not self.trusted() or not security.valid_token(self.headers):
@@ -368,28 +400,48 @@ class Handler(BaseHTTPRequestHandler):
 
 
 ### `app.py`
-SHA-256 : `3f651e7e214718df2db1fc8eec23949c56d8671e02e85899d02e306ecd46bbaf`
+SHA-256 : `3db873a45a0060c70857c7d909ccca0aea0b1063716ebc877707ef2d6951321b`
 
 ````python
-"""Point d’entrée : arguments, serveur loopback et ouverture du navigateur."""
+"""Point d’entrée autonome ou intégré au hub, toujours en loopback."""
 import argparse
+import json
+import threading
 import webbrowser
 from http.server import ThreadingHTTPServer
 from server import Handler
+import security
 
 
 def main():
     parser = argparse.ArgumentParser(description="Look My — vérification locale de fuites par email")
-    parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument('--port', type=int, default=8765)
+    parser.add_argument('--no-browser', action='store_true')
+    parser.add_argument('--hub-origin', help='Origine exacte du hub local autorisé à intégrer l’interface')
+    parser.add_argument('--hub-parent-pipe', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.hub_origin and not security.valid_hub_origin(args.hub_origin):
+        parser.error('Le hub doit utiliser http://127.0.0.1:<port>.')
+    if not 0 <= args.port <= 65535:
+        parser.error('Port invalide.')
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+        server = ThreadingHTTPServer(('127.0.0.1', args.port), Handler)
     except OSError:
-        parser.exit(1, "Port indisponible. Essayez : python app.py --port 8766\n")
-    print(f"Look My : http://127.0.0.1:{server.server_port} — Ctrl+C pour arrêter.")
+        parser.exit(1, 'Port indisponible. Essayez : python app.py --port 8766\n')
+    server.daemon_threads = True
+    server.hub_origin = args.hub_origin
+    if args.hub_origin:
+        print(json.dumps({'event': 'ready', 'port': server.server_port}), flush=True)
+    else:
+        print(f'Look My : http://127.0.0.1:{server.server_port} — Ctrl+C pour arrêter.', flush=True)
     if not args.no_browser:
-        webbrowser.open(f"http://127.0.0.1:{server.server_port}")
+        webbrowser.open(f'http://127.0.0.1:{server.server_port}')
+    if args.hub_parent_pipe:
+        import sys
+        def watch_parent():
+            sys.stdin.buffer.read(1)
+            server.shutdown()
+        threading.Thread(target=watch_parent, daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -398,7 +450,7 @@ def main():
         server.server_close()
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
 ````
 
@@ -676,4 +728,45 @@ class Settings(unittest.TestCase):
     def test_broken_config(self):
         self.path.write_text('{bad')
         self.assertFalse(settings.load()['completed'])
+````
+
+
+### `tests/test_integration.py`
+SHA-256 : `c8d24e81ccf572ce857bc0da815cfa5a20899cdc52ad25f86b1282a5826ec545`
+
+````python
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+from urllib.request import urlopen
+from urllib.error import HTTPError
+import security
+from server import Handler
+
+
+class HubEmbedding(unittest.TestCase):
+    def test_origin_validation_and_default_protection(self):
+        for origin in ['http://127.0.0.1:8740', 'http://127.0.0.1:65535']:
+            self.assertTrue(security.valid_hub_origin(origin))
+        for origin in ['https://evil.example', 'http://127.0.0.1:0', 'http://127.0.0.1:99999', 'http://127.0.0.1:8740/path', "http://127.0.0.1:8740; frame-ancestors *", 'http://localhost:8740']:
+            self.assertFalse(security.valid_hub_origin(origin))
+            with self.assertRaises(ValueError):
+                security.response_headers(origin)
+        self.assertIn("frame-ancestors 'none'", security.response_headers()['Content-Security-Policy'])
+        self.assertIn('frame-ancestors http://127.0.0.1:8740', security.response_headers('http://127.0.0.1:8740')['Content-Security-Policy'])
+        self.assertIn("frame-ancestors 'none'", security.RESPONSE_HEADERS['Content-Security-Policy'])
+
+    def test_standalone_does_not_apply_embedding_theme(self):
+        server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
+        url = 'http://127.0.0.1:' + str(server.server_port)
+        try:
+            with urlopen(url) as response:
+                self.assertNotIn(b'/embedded.css', response.read())
+                self.assertIn("frame-ancestors 'none'", response.headers['Content-Security-Policy'])
+            with self.assertRaises(HTTPError) as error:
+                urlopen(url + '/embedded.css')
+            self.assertEqual(error.exception.code, 404)
+        finally:
+            server.shutdown(); server.server_close(); thread.join()
 ````

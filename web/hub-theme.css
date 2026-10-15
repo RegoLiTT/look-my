@@ -1,0 +1,13 @@
+/* Collection theme v1 — shared unchanged with embedded tools. */
+:root {
+  color-scheme: dark;
+  --hub-bg: #0f1624;
+  --hub-panel: #172235;
+  --hub-field: #0e192a;
+  --hub-ink: #eee8da;
+  --hub-muted: #aeb5c5;
+  --hub-accent: #e1b85a;
+  --hub-line: #303c50;
+  --hub-glass: linear-gradient(135deg, #2a374ee8, #182338ef);
+  --hub-font: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

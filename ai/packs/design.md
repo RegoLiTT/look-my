@@ -42,6 +42,10 @@ Bind 127.0.0.1, Host/Origin contrôlés, jeton aléatoire, CSP restrictive, no-s
 Les binaires embarquent web/ ; tout déplacement de ressources doit être coordonné avec le packaging et les routes statiques.
 
 
+## Hub local (contrat loopback-frame-v1)
+Mode autonome inchangé. `--hub-origin http://127.0.0.1:<port>` autorise uniquement cette origine comme frame-ancestors et charge web/hub-theme.css puis web/embedded.css. Origin/Host, jeton et restrictions de recherche restent propres à Look My. GET /api/health → {id:'look-my', integration:'loopback-frame-v1'}. Avec --hub-origin, première ligne stdout JSON {event:'ready', port:<port réel>}. --hub-parent-pipe arrête le serveur quand stdin ferme. Aucun CORS ni clé transmise au hub.
+
+
 ## Code ciblé
 Les empreintes permettent de détecter un contexte devenu ancien avant application d’un patch. Ne pas exécuter ces blocs en bloc : chaque section est un fichier distinct.
 
@@ -204,4 +208,58 @@ SHA-256 : `6ec37ab18c8e312fdf1e1491aea46e31c70d96e0614c47588d8e6e6022bdccd3`
 <div class="explanation incomplete"><span class="status-icon" aria-hidden="true">i</span><div><h3>Une source en erreur</h3><p>La vérification est incomplète : la source n’a pas pu être interrogée correctement.</p></div></div><hr><h3>Et le téléphone ou le pseudo ?</h3><p>Prévus après validation d’une source fiable. Un prénom seul ne permet pas une identification sûre.</p><details><summary>Activer l’option payante</summary><p>Cliquez sur « Configurer / mes profils ». Le guide propose le lien officiel et un champ de saisie de votre clé.</p></details></aside></div>
 <section id="results" aria-live="polite" aria-busy="false" hidden><div class="result-head"><h2 id="summary"></h2><button id="export" class="secondary" hidden>Exporter JSON</button></div><p id="meta"></p><div id="sources"></div><div id="cards"></div><section class="panel" id="advice" hidden><h2>Vos prochaines actions</h2><ul><li>Remplacez les mots de passe exposés ou réutilisés par des mots de passe uniques.</li><li>Activez l’authentification multifacteur ; vérifiez les sessions et connexions récentes.</li><li>Méfiez-vous des messages ciblés utilisant vos informations personnelles.</li><li>Si des données bancaires sont concernées, contactez votre banque.</li></ul></section></section>
 </div><footer><p class="footer-note">Aucun historique conservé · Votre email est transmis uniquement aux sources choisies.</p>Look My est gratuit. Les fournisseurs fixent leurs abonnements et quotas.<br>Sources : <a href="https://xposedornot.com" target="_blank" rel="noreferrer">XposedOrNot</a> · <a href="https://haveibeenpwned.com" target="_blank" rel="noreferrer">Have I Been Pwned</a>. Les résultats restent propres à chaque source.</footer></main></body></html>
+````
+
+
+### `web/hub-theme.css`
+SHA-256 : `5423e230d24c0bb9e1e878074e197bcae8f497e1924f56c9b9115d39fb766e4b`
+
+````css
+/* Collection theme v1 — shared unchanged with embedded tools. */
+:root {
+  color-scheme: dark;
+  --hub-bg: #0f1624;
+  --hub-panel: #172235;
+  --hub-field: #0e192a;
+  --hub-ink: #eee8da;
+  --hub-muted: #aeb5c5;
+  --hub-accent: #e1b85a;
+  --hub-line: #303c50;
+  --hub-glass: linear-gradient(135deg, #2a374ee8, #182338ef);
+  --hub-font: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+````
+
+
+### `web/embedded.css`
+SHA-256 : `4456502cb01280fc83e701381f20235c81695aff86df294c3fc6319cfdba15d8`
+
+````css
+/* Applied only when launched with --hub-origin; standalone appearance is unchanged. */
+:root { --bg: var(--hub-bg); --panel: var(--hub-panel); --field: var(--hub-field); --ink: var(--hub-ink); --muted: var(--hub-muted); --accent: var(--hub-accent); --action: var(--hub-accent); --line: var(--hub-line); }
+body { background: transparent; min-height: auto; font-family: var(--hub-font); font-size: 14px; }
+main { max-width: none; padding: 4px 20px 20px; }
+header { justify-content: flex-end; padding: 8px 0 18px; }
+.brand-group, #workspace > .intro { display: none; }
+.header-actions { gap: 8px; }
+.header-actions button { min-height: 36px; padding: 8px 11px; font-size: 12px; }
+#wizard { margin: 0 auto; max-width: none; }
+#wizard h2 { font-size: 23px; }
+.panel, .card { padding: 22px; border-radius: 10px; background: #111c2b88; box-shadow: none; }
+.layout { grid-template-columns: 1fr; gap: 18px; }
+.panel-heading { margin-bottom: 20px; }
+.heading-icon { background: #e1b85a12; color: var(--hub-accent); border-color: #e1b85a40; }
+input[type=email], input[type=password], input[type=text], select { border-color: #4b566b; min-height: 44px; }
+button { color: #172134; }
+button:hover:not(:disabled) { background: #f0cc7d; }
+button.secondary { color: var(--hub-ink); border-color: #4b566b; }
+button.secondary:hover:not(:disabled) { background: #27364b; border-color: var(--hub-accent); }
+input[type=checkbox], input[type=radio] { accent-color: var(--hub-accent); }
+#check fieldset .choice:has(input:checked), #wizard .choice:has(input:checked:not(:disabled)) { border-color: #b99448; background: #e1b85a0c; }
+.profile-row { background: #101b2b; }
+.badge { background: #e1b85a12; border-color: #a88b4c; }
+.notice { border-left-color: #b99448; }
+:focus-visible { outline-color: var(--hub-accent); }
+footer { text-align: left; padding: 22px 0 0; }
+@media(max-width:600px) { main { padding: 0 12px 16px; } .panel, .card { padding: 16px; } }
 ````

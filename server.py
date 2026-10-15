@@ -24,7 +24,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(raw)))
-        for name, value in security.RESPONSE_HEADERS.items():
+        for name, value in security.response_headers(getattr(self.server, 'hub_origin', None)).items():
             self.send_header(name, value)
         self.end_headers()
         self.wfile.write(raw)
@@ -35,6 +35,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.trusted():
             return self.reply(403, {"error": "Origine refusée."})
+        if self.path == "/api/health":
+            return self.reply(200, {"id": "look-my", "integration": "loopback-frame-v1"})
         if self.path == "/api/session":
             return self.reply(200, {"token": security.TOKEN})
         if self.path == "/api/settings":
@@ -42,10 +44,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(403, {"error": "Session refusée."})
             return self.reply(200, settings.load())
         files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"), "/setup.js": ("setup.js", "text/javascript")}
+        if getattr(self.server, 'hub_origin', None):
+            files['/hub-theme.css'] = ('hub-theme.css', 'text/css')
+            files['/embedded.css'] = ('embedded.css', 'text/css')
         if self.path not in files:
             return self.reply(404, {"error": "Introuvable."})
         file, mime = files[self.path]
-        self.reply(200, (ROOT / file).read_bytes(), mime + "; charset=utf-8")
+        raw = (ROOT / file).read_bytes()
+        if self.path == '/' and getattr(self.server, 'hub_origin', None):
+            raw = raw.replace(b'</head>', b'<link rel="stylesheet" href="/hub-theme.css"><link rel="stylesheet" href="/embedded.css"></head>')
+        self.reply(200, raw, mime + "; charset=utf-8")
 
     def do_POST(self):
         if not self.trusted() or not security.valid_token(self.headers):
@@ -79,4 +87,5 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, result)
         finally:
             security.SEARCH_GATE.release()
+
 

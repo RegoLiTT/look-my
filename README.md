@@ -107,3 +107,8 @@ Contrats consultés le 12 octobre 2026 :
 - Données HIBP : attribution selon la documentation API, CC BY 4.0.
 
 Tarifs, disponibilité et conditions peuvent évoluer. Vérifiez les conditions XposedOrNot avant usage commercial/intensif. Code MIT ; données soumises aux conditions de leurs fournisseurs.
+
+
+## Intégration dans Collection Hub 0.1
+
+Look My reste utilisable seul. Le fichier `hub-tool.json` permet son lancement par le hub dans un processus séparé. Le hub utilise `--port 0 --no-browser --hub-origin http://127.0.0.1:<port> --hub-parent-pipe` et intègre son interface marine & or dans une iframe. Cette option n’ouvre pas l’accès réseau : Look My écoute toujours exclusivement en loopback. Les profils et la clé restent gérés par Look My. Le mode autonome conserve son apparence et ses protections habituelles.
