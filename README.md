@@ -1,109 +1,111 @@
 # Look My
 
-**Vérifiez si votre email apparaît dans des fuites connues, depuis votre navigateur.**
-Web local en français · Windows/Linux · Python 3.10+ · aucune dépendance supplémentaire.
+**English** · [Français](README.fr.md)
 
-> Un résultat absent ne garantit jamais l’absence de fuite. Une erreur de source n’est pas un résultat négatif.
+**Check whether your email appears in known data breaches, from your browser, on your own machine.**
+Local web app · Windows/Linux · Python 3.10+ · no extra dependencies.
 
-## Télécharger, décompresser, lancer
+> A missing result never guarantees there was no breach. A source error is not a negative result.
 
-**[Télécharger la dernière version prête à lancer](https://github.com/RegoLiTT/look-my/releases/latest)**
+The interface is currently in French. An English interface is on the roadmap.
 
-1. Dans **Assets**, prenez `look-my-windows-x64.zip` ou `look-my-linux-x64.zip`.
-2. Décompressez entièrement l’archive. Gardez `_internal` à côté du programme.
-3. Windows : double-cliquez sur **LookMy.exe**. Linux : lancez **LookMy** (autorisez son exécution dans les propriétés si nécessaire).
-4. Votre navigateur ouvre le guide : **une ou plusieurs personnes → emails → sources gratuites ou clé API**.
+## Download, unzip, run
 
-Python est inclus dans ces archives. Linux x64 nécessite glibc 2.35+ (Ubuntu 22.04+, distributions compatibles). Windows x64 : construction et test de démarrage sur le runner Windows GitHub ; exécutable non signé. Pas de version ARM/macOS fournie.
+**[Download the latest ready-to-run release](https://github.com/RegoLiTT/look-my/releases/latest)**
 
-Le mode gratuit fonctionne sans clé. Pour HIBP, le guide ouvre le site officiel et propose un champ pour coller la clé. Aucun terminal à configurer.
+1. Under **Assets**, take `look-my-windows-x64.zip` or `look-my-linux-x64.zip`.
+2. Unzip the whole archive. Keep `_internal` next to the program.
+3. Windows: double-click **LookMy.exe**. Linux: run **LookMy** (allow execution in file properties if needed).
+4. Your browser opens the guide: **one or more people → emails → free sources or API key**.
 
-Si aucune release n’existe encore, consultez [Actions](https://github.com/RegoLiTT/look-my/actions) : les archives sont publiées uniquement après les tests et constructions réussis des deux systèmes.
+Python is bundled in these archives. Linux x64 requires glibc 2.35+ (Ubuntu 22.04+ or compatible). Windows x64 is built and smoke-tested on the GitHub Windows runner; the executable is not signed, so Windows SmartScreen may warn you. No ARM/macOS build is provided.
 
-### Version source (développeurs)
-**Code → Download ZIP**, décompressez puis utilisez `Lancer-Windows.cmd` ou `sh Lancer-Linux.sh`. Cette version source nécessite Python 3.10+. Vous pouvez aussi lancer `python3 app.py` / `py -3 app.py`.
-Pour arrêter : fermez la console ou utilisez **Ctrl+C**. Fermer uniquement l’onglet n’arrête pas le serveur.
+Free mode works without a key. For HIBP, the guide opens the official site and gives you a field to paste the key. No terminal setup needed.
 
-## Gratuit et option payante
-Le logiciel reste gratuit. Vous payez éventuellement un abonnement directement au fournisseur.
+### Source version (developers)
+**Code → Download ZIP**, unzip, then use `Lancer-Windows.cmd` or `sh Lancer-Linux.sh`. This requires Python 3.10+. You can also run `python3 app.py` / `py -3 app.py`.
+To stop: close the console or press **Ctrl+C**. Closing only the browser tab does not stop the server.
 
-| Source | Offre | Clé | Fonction |
+## Free, with a paid option
+The software is free. You may pay a subscription directly to a provider.
+
+| Source | Plan | Key | Feature |
 |---|---|---|---|
-| XposedOrNot | Gratuite, personnelle/faible volume | Non | Recherche email et métadonnées |
-| Have I Been Pwned | Abonnement fournisseur | Oui | Recherche email et métadonnées |
+| XposedOrNot | Free, personal/low volume | No | Email lookup and metadata |
+| Have I Been Pwned | Provider subscription | Yes | Email lookup and metadata |
 
-Une même fuite peut apparaître dans les deux sources. Le total compte des signalements, pas des fuites uniques.
+The same breach can appear in both sources. The total counts reports, not unique breaches.
 
-### Configurer les profils et API
-Tout se fait dans **Configurer / mes profils** : lien officiel de création de clé, saisie masquée, choix des sources. La clé reste en mémoire jusqu’à l’arrêt de l’application ; ressaisissez-la au prochain lancement. La validité réelle et les droits de l’abonnement sont vérifiés par le fournisseur lors de la première recherche, pas par le guide.
+### Profiles and API keys
+Everything happens in **Configurer / mes profils** (settings and profiles): official key link, masked input, source selection. The key stays in memory until the app stops; enter it again at next launch. The provider checks the key and plan on the first search, not the guide.
 
-Plusieurs profils permettent de choisir une personne à la fois. Ce ne sont pas des comptes utilisateurs isolés. Le téléphone/pseudo sont affichés comme indisponibles, sans recherche simulée.
+Several profiles let you pick one person at a time. They are not isolated user accounts. Phone and username are shown as unavailable, with no simulated search.
 
-**Mémoriser les noms et emails** est facultatif et décoché initialement. Si activé, ils sont stockés non chiffrés dans les préférences de votre compte système : `%LOCALAPPDATA%/look-my/settings.json` sous Windows, `$XDG_CONFIG_HOME/look-my/settings.json` ou `~/.config/look-my/settings.json` sous Linux. Sans cette option, le guide revient au lancement suivant. **Effacer mes préférences** supprime ce fichier et la clé saisie en session.
+**Remember names and emails** is optional and off by default. If enabled, they are stored unencrypted in your user preferences: `%LOCALAPPDATA%/look-my/settings.json` on Windows, `$XDG_CONFIG_HOME/look-my/settings.json` or `~/.config/look-my/settings.json` on Linux. **Effacer mes préférences** (clear my preferences) deletes this file and the key entered in the session.
 
-L’ancienne variable `HIBP_API_KEY` reste compatible pour les utilisateurs avancés ; elle n’est pas effacée par le bouton (retirez-la du terminal si nécessaire).
+The legacy `HIBP_API_KEY` environment variable still works for advanced users; the clear button does not remove it.
 
-## Comprendre les résultats
-- **Correspondance** : association signalée par le fournisseur, pas preuve d’accès actuel au compte.
-- **Date de fuite** : date ou année fournie, sans précision inventée.
-- **Ajout à la source** : date d’ajout HIBP, pas forcément la découverte réelle.
-- **Volume** : total d’enregistrements de la fuite, pas de la personne.
-- **Confiance** : vérification déclarée par la source, pas une certitude calculée.
-- **Gravité estimée** : critique pour catégories financières/santé/identité sensibles ; élevée pour mots de passe ; modérée pour autres données ; indéterminée sans catégories. Classification indicative, perfectible, non normalisée.
-- Les jeux HIBP fabriqués et listes de spam sont signalés explicitement.
+## Reading the results
+- **Match**: an association reported by the provider, not proof of current access to the account.
+- **Breach date**: date or year given by the source, never invented.
+- **Added to source**: HIBP's date added, not necessarily the real discovery date.
+- **Volume**: total records in the breach, not for this person.
+- **Confidence**: verification stated by the source, not a computed certainty.
+- **Estimated severity**: critical for financial/health/sensitive identity categories; high for passwords; moderate for other data; undetermined without categories. Indicative, not standardized.
+- Fabricated HIBP breaches and spam lists are flagged explicitly.
 
-Les catégories restent dans la langue du fournisseur. L’export JSON contient des métadonnées potentiellement sensibles : gardez-le privé. L’adresse recherchée n’y est pas ajoutée.
+Categories stay in the provider's language. The JSON export contains potentially sensitive metadata: keep it private. The searched address is not added to it.
 
-## Vie privée et limites
-- Usage pour soi-même ou avec accord de la personne.
-- L’email complet est envoyé via HTTPS **aux sources sélectionnées**. Leurs politiques de journalisation s’appliquent.
-- Serveur lié à `127.0.0.1` : usage personnel local, pas hébergement public/multiutilisateur.
-- Aucun historique de recherche, télémétrie, CDN ou journal de recherche. Préférences locales et profils facultatifs uniquement.
-- Résultats en mémoire jusqu’à fermeture/rechargement ; export sur disque uniquement à votre demande.
-- Aucun contenu brut de fuite ou mot de passe divulgué récupéré.
-- Une recherche à la fois, intervalle minimum de 6 secondes, erreurs de quota affichées sans contournement ni relance automatique.
-- Couverture partielle : HIBP exclut notamment certaines fuites sensibles/retirées de l’API publique.
-- Téléphone, pseudo, prénom et domaine **non pris en charge en v0.1**. Un prénom seul est trop ambigu.
+## Privacy and limits
+- For yourself, or with the person's consent.
+- The full email is sent over HTTPS **only to the selected sources**. Their logging policies apply.
+- The server binds to `127.0.0.1`: personal local use, not public or multi-user hosting.
+- No search history, telemetry, CDN or search log. Only local preferences and optional profiles.
+- Results stay in memory until you close or reload; exported to disk only when you ask.
+- No raw breach content or leaked passwords are ever retrieved.
+- One search at a time, minimum 6 seconds between searches, quota errors shown without workaround or automatic retry.
+- Partial coverage: HIBP excludes some sensitive or removed breaches from its public API.
+- Phone, username, first name and domain are **not supported in v0.x**. A first name alone is too ambiguous.
 
-## Dépannage
-| Problème | Solution |
+## Troubleshooting
+| Problem | Fix |
 |---|---|
-| Python introuvable | Installer Python, essayer `py -3` sous Windows ou `python3` sous Linux |
-| Port occupé | Ajouter `--port 8766` à la commande |
-| Navigateur absent | Ouvrir l’adresse affichée ; option `--no-browser` disponible |
-| Quota atteint | Attendre le renouvellement du quota fournisseur |
-| HIBP refusé | Vérifier clé/abonnement et relancer depuis le terminal configuré |
-| Source injoignable | Vérifier Internet/proxy ; résultat indéterminé |
+| Python not found | Install Python, try `py -3` on Windows or `python3` on Linux |
+| Port in use | Add `--port 8766` to the command |
+| No browser opens | Open the printed address; `--no-browser` option available |
+| Quota reached | Wait for the provider's quota to reset |
+| HIBP refused | Check key/plan and restart from the configured terminal |
+| Source unreachable | Check Internet/proxy; result is undetermined |
 
-## Donner seulement le bon fichier à une IA
+## Give an AI only the file it needs
 
-**[Choisir mon fichier de travail IA](ai/README.md)**
+**[Pick my AI work file](ai/README.md)** (in French)
 
-| Travail souhaité | Fichier prêt à joindre |
+| Task | Ready-to-attach file |
 |---|---|
-| Design, couleurs, mise en page | [design.md](ai/packs/design.md) |
-| Guide et interactions | [interface.md](ai/packs/interface.md) |
-| Sécurité | [securite.md](ai/packs/securite.md) |
-| API et gravité des fuites | [sources.md](ai/packs/sources.md) |
-| Profils et préférences | [profils.md](ai/packs/profils.md) |
-| ZIP et installation | [installation.md](ai/packs/installation.md) |
+| Design, colors, layout | [design.md](ai/packs/design.md) |
+| Guide and interactions | [interface.md](ai/packs/interface.md) |
+| Security | [securite.md](ai/packs/securite.md) |
+| APIs and breach severity | [sources.md](ai/packs/sources.md) |
+| Profiles and preferences | [profils.md](ai/packs/profils.md) |
+| ZIP and installation | [installation.md](ai/packs/installation.md) |
 
-Chaque fichier contient les consignes, les contrats utiles et le code concerné. Pas besoin de joindre tout le projet pour changer le design. Les packs sont générés depuis le code et leur synchronisation est vérifiée sur GitHub.
+Each file holds the instructions, the relevant contracts and the related code. No need to attach the whole project to change the design. Packs are generated from the code and their sync is checked on GitHub.
 
-Pour une IA ayant accès au dépôt : [AGENTS.md](AGENTS.md) indique une lecture ciblée. La [passation](docs/HANDOFF.md) décrit l’architecture complète si nécessaire.
+For an AI with repository access, [AGENTS.md](AGENTS.md) describes a targeted read. The [handoff](docs/HANDOFF.md) describes the full architecture when needed.
 
-Tests sans email réel ni clé payante :
+Tests, with no real email and no paid key:
 ```bash
 python -m unittest discover -s tests -v
 python scripts/ai_packs.py
 python scripts/ai_packs.py --check
 ```
-Adaptez `python` en `python3` ou `py -3` selon votre système.
+Use `python3` or `py -3` depending on your system.
 
 ## Attribution
-Contrats consultés le 12 octobre 2026 :
-- XposedOrNot : https://xposedornot.com/api_doc
-- Have I Been Pwned, par Troy Hunt : https://haveibeenpwned.com/API/v3
-- Données HIBP : attribution selon la documentation API, CC BY 4.0.
+API contracts checked on 12 October 2026:
+- XposedOrNot: https://xposedornot.com/api_doc
+- Have I Been Pwned, by Troy Hunt: https://haveibeenpwned.com/API/v3
+- HIBP data: attribution per the API documentation, CC BY 4.0.
 
-Tarifs, disponibilité et conditions peuvent évoluer. Vérifiez les conditions XposedOrNot avant usage commercial/intensif. Code MIT ; données soumises aux conditions de leurs fournisseurs.
+Prices, availability and terms may change. Check XposedOrNot's terms before commercial or heavy use. Code under MIT; data subject to its providers' terms.
